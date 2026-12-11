@@ -921,7 +921,7 @@
   function addEsriTiles(map) {
     const template = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
     const layer = L.tileLayer(template, {
-      attribution: 'Tiles © Esri', maxZoom: 19
+      attribution: 'Tiles © Esri', maxZoom: 19, maxNativeZoom: 18
     });
     // ArcGIS occasionally drops individual image requests while the map is being
     // resized or many tiles are requested at once. Retry failed tiles through

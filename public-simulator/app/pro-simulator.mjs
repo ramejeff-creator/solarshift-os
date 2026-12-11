@@ -274,7 +274,7 @@ function updateRoofPreviews() {
     if (!preview) {
       const map = window.L.map(container, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, touchZoom: false, keyboard: false });
       // The recap reuses the existing satellite source, never a different mapping service.
-      window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles © Esri', maxZoom: 19 }).addTo(map);
+      window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles © Esri', maxZoom: 19, maxNativeZoom: 18 }).addTo(map);
       preview = { map, shapes: window.L.featureGroup().addTo(map) };
       roofPreviews.set(container, preview);
     }
@@ -307,7 +307,7 @@ function initRoofMap() {
   if (!roofMap) {
     roofMap = window.L.map(container, { scrollWheelZoom: false }).setView([location.latitude, location.longitude], 19);
     const satellite = window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles © Esri', maxZoom: 19
+      attribution: 'Tiles © Esri', maxZoom: 19, maxNativeZoom: 18
     });
     const plan = window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap', maxZoom: 19
