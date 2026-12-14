@@ -17,7 +17,7 @@ const shadeMultipliers = Object.freeze({ none: 1, some: 0.92, high: 0.75 });
 const azimuthLabels = Object.freeze({ 0: 'Nord', 45: 'Nord-est', 90: 'Est', 135: 'Sud-est', 180: 'Sud', 225: 'Sud-ouest', 270: 'Ouest', 315: 'Nord-ouest' });
 const heroCopy = Object.freeze({
   1: ['Évaluez le potentiel solaire de votre site <em>professionnel</em>', 'Obtenez une première estimation du potentiel solaire de votre site en quelques minutes, gratuitement et sans engagement.', 'Le solaire, un atout pour votre activité', 'Explorez le potentiel de votre site et préparez votre projet en toute simplicité.'],
-  2: ['Estimez le potentiel solaire de votre <em>site</em>', 'En quelques étapes, obtenez une première estimation du potentiel solaire de votre bâtiment ou de votre surface extérieure.', 'Un parcours adapté à votre site', 'Les questions s’adaptent à une toiture ou à une surface extérieure destinée à une ombrière.'],
+  2: ['Repérez votre <em>surface</em>', 'Sélectionnez une toiture ou tracez une zone extérieure. Vous pouvez aussi saisir une surface connue.', '', ''],
   3: ['Qualification <em>technique</em>', 'Ces repères nous aident à préciser l’estimation de la surface choisie.', 'Des informations simples pour avancer', 'Les valeurs déclarées restent indicatives et seront à confirmer lors de l’étude technique.'],
   4: ['Parlons de <em>votre projet solaire</em>', 'Ces informations nous permettent de mieux comprendre votre besoin et votre calendrier.', 'Un projet à votre rythme', 'Précisez l’usage envisagé et votre horizon de réalisation. Aucun engagement à cette étape.'],
   5: ['Votre synthèse solaire', 'Estimation indicative de votre projet', 'Une première étape vers votre projet', 'Ces résultats sont des estimations. Une étude détaillée permettra de confirmer le potentiel et les économies.']
@@ -48,6 +48,7 @@ function numberFormat(value, maximumFractionDigits = 0) {
   return Number(value).toLocaleString('fr-FR', { maximumFractionDigits, minimumFractionDigits: 0 }).replace(/[\u00a0\u202f]/g, ' ');
 }
 function showStep(step) {
+  if (currentStep === 3 && step !== 3) finishRoofOrientationPick();
   if (currentStep === 2 && step !== 2) { finishRoofOrientationPick(); roofInteractions?.finishCorrection(true); cancelRoofDetection(); }
   currentStep = step;
   updatePresentation(step);
@@ -168,23 +169,19 @@ function updateProjectSummary() {
   document.querySelectorAll('#summaryBuilding, [data-summary-building]').forEach((node) => { node.textContent = siteLabel; });
   document.querySelectorAll('#summaryRoof, [data-summary-roof]').forEach((node) => { node.textContent = roofLabel; });
   document.querySelectorAll('#summaryArea, [data-summary-area]').forEach((node) => { node.textContent = area >= 20 ? `${numberFormat(displayedArea)} m²` : 'À mesurer'; });
-  document.querySelectorAll('[data-summary-building-art]').forEach((node) => { node.hidden = siteKind === 'land'; node.className = `simBuildingArt building-${building || 'offices'}`; });
-  document.querySelectorAll('[data-summary-roof-art]').forEach((node) => { node.hidden = roof === 'canopy'; node.className = `simSolarArt solar-${roof || 'flat'}`; });
+  document.querySelectorAll('[data-summary-building-art]').forEach((node) => { node.hidden = !building || siteKind === 'land'; node.className = `simBuildingArt building-${building || 'offices'}`; });
+  document.querySelectorAll('[data-summary-roof-art]').forEach((node) => { node.hidden = !roof || roof === 'canopy'; node.className = `simSolarArt solar-${roof || 'flat'}`; });
   const siteKindLabel = siteKind === 'land' ? 'Type de surface' : 'Type de bâtiment';
   const installationLabel = siteKind === 'land' ? 'Installation' : 'Type de toiture';
   const areaLabel = siteKind === 'land' ? 'Surface extérieure' : 'Surface exploitable estimée';
-  $('summaryBuildingLabel').textContent = siteKindLabel;
+
   $('summaryAreaLabel').textContent = siteKind === 'land' ? `${areaLabel} tracée` : areaLabel;
   document.querySelectorAll('[data-summary-site-label]').forEach((node) => { node.textContent = siteKindLabel; });
   document.querySelectorAll('[data-summary-installation-label]').forEach((node) => { node.textContent = installationLabel; });
   document.querySelectorAll('[data-summary-area-label]').forEach((node) => { node.textContent = areaLabel; });
   $('summaryAdvice').textContent = siteKind === 'land'
-    ? selected('externalSurfaceType')?.value === 'agriculture'
-      ? 'La configuration agrivoltaïque dépendra de l’activité agricole et d’une étude dédiée.'
-      : selected('externalSurfaceType')?.value === 'terrain'
-        ? 'La puissance dépendra des surfaces équipables et des contraintes du terrain.'
-        : 'La puissance de l’ombrière dépendra de son implantation et d’une étude dédiée.'
-    : 'La pente et l’orientation sont des hypothèses techniques de pré-étude, à confirmer lors de l’étude du site.';
+    ? 'À l’étape suivante, précisez si la zone est un parking, un terrain ou une surface agricole.'
+    : 'La surface exploitable est estimée à ' + usablePercent + ' %. Vous pourrez ajuster cette part à l’étape suivante.';
   updateRoofPreviews();
 }
 
@@ -218,6 +215,9 @@ function updateSiteKind() {
   const roofTypeGroup = document.querySelector('.simRoofTypeGroup');
   const externalInstallationSummary = $('externalInstallationSummary');
   if (buildingDetails) buildingDetails.hidden = !buildingPath;
+  document.querySelector('.simInstallationGroup > legend').dataset.number = buildingPath ? '2' : '1';
+  $('roofConfigError').hidden = true;
+  $('siteConfiguration').querySelectorAll('.isMissing').forEach(group => group.classList.remove('isMissing'));
   if (externalSurfaceGroup) externalSurfaceGroup.hidden = !externalPath;
   if (roofTypeGroup) roofTypeGroup.hidden = !buildingPath;
   if (externalInstallationSummary && !externalPath) externalInstallationSummary.hidden = true;
@@ -385,6 +385,9 @@ function finishRoofOrientationPick(message = '', keepTrace = false) {
   if (previous.doubleClickZoomEnabled) roofMap.doubleClickZoom.enable();
   $('roofMapHint').lastElementChild.textContent = previous.hint;
   roofOrientationPicker = null;
+  const dialog = $('orientationDialog');
+  if (dialog.open) dialog.close();
+  document.querySelector('.simMapLayout').prepend(document.querySelector('.simMapCanvas'));
   roofInteractions?.setSuspended(false);
   $('pickRoofOrientation').textContent = 'Repérer l’orientation sur la carte';
   $('orientationStatus').textContent = message || roofOrientationMessage();
@@ -396,6 +399,11 @@ function finishRoofOrientationPick(message = '', keepTrace = false) {
 function startRoofOrientationPick() {
   if (!roofMap) { $('orientationStatus').textContent = 'La carte doit être chargée avant le repérage.'; return; }
   if (roofOrientationPicker) { finishRoofOrientationPick(); return; }
+  const dialog = $('orientationDialog');
+  dialog.append(document.querySelector('.simMapCanvas'));
+  dialog.showModal();
+  roofMap.invalidateSize({ animate: false });
+  if (roofMapShapes.getLayers().length) roofMap.fitBounds(roofMapShapes.getBounds(), { padding: [24, 24], maxZoom: 19, animate: false });
   // Commit the current contour and suspend editing/detection before accepting orientation clicks.
   roofInteractions?.setSuspended(true);
   $('roofContourEditor').hidden = true;
@@ -585,29 +593,29 @@ async function validateStepOne() {
   return false;
 }
 function validateStepTwo() {
-  const section = form.querySelector('[data-step="2"]');
-  const invalid = findInvalidControl(section);
-  section.querySelectorAll('.simChoiceGroup').forEach((group) => {
-    const required = [...group.querySelectorAll('input[required]')];
-    group.classList.toggle('isMissing', required.some((input) => input.willValidate && !input.checkValidity()));
-  });
-  const area = Number($('roofArea').value) || drawnRoofAreaM2;
-  $('areaError').hidden = area >= 20;
+  const area = $('roofArea');
+  const valid = area.valueAsNumber >= 20 && area.checkValidity();
+  $('areaError').hidden = valid;
+  $('roofMap').classList.toggle('isMissing', !valid);
+  if (!valid) {
+    $('areaError').textContent = 'Tracez une surface ou indiquez un nombre entier de 20 à 1 000 000 m².';
+    area.focus();
+  }
+  return valid;
+}
+
+function validateConfiguration(focus = true) {
+  const configuration = $('siteConfiguration');
+  const invalid = findInvalidControl(configuration);
+  for (const group of configuration.querySelectorAll('fieldset')) {
+    group.classList.toggle('isMissing', Boolean(findInvalidControl(group)));
+  }
   $('roofConfigError').hidden = !invalid;
-  $('roofMap').classList.toggle('isMissing', area < 20);
-  if (area < 20 && !invalid) {
-    $('areaError').hidden = false;
-    $('roofArea').focus();
-    return false;
-  }
-  if (invalid) {
-    $('roofConfigError').hidden = false;
-    invalid.focus();
-    return false;
-  }
-  return true;
+  if (invalid && focus) invalid.focus();
+  return !invalid;
 }
 function validateStepThree() {
+  if (!validateConfiguration()) return false;
   if (!['flat', 'pitched'].includes(selectedRoofType())) { $('formError').hidden = true; return true; }
   const section = form.querySelector('[data-step="3"]');
   const invalid = findInvalidControl(section);
@@ -1165,7 +1173,7 @@ function updateRoofSupport() {
   $('usablePercent').disabled = !supported;
   document.querySelectorAll('[data-step="3"] .simTechnicalFields input').forEach((input) => { input.disabled = !supported; });
   $('unsupportedRoofNotice').hidden = supported;
-  $('unsupportedQualificationNotice').hidden = supported;
+  $('unsupportedQualificationNotice').hidden = supported || !selected('externalSurfaceType');
 }
 function updateTiltLegend() {
   const roofType = selectedRoofType();
@@ -1234,6 +1242,12 @@ $('siteAddress').addEventListener('keydown', (event) => {
  $('useMyLocation').addEventListener('click', useMyLocation);
 $('saveRoofContour').addEventListener('click', () => roofInteractions?.finishCorrection(true));
 $('cancelRoofContour').addEventListener('click', () => roofInteractions?.finishCorrection(false));
+$('editSurface').addEventListener('click', () => showStep(2));
+$('cancelOrientation').addEventListener('click', () => finishRoofOrientationPick());
+$('orientationDialog').addEventListener('cancel', (event) => {
+  event.preventDefault();
+  finishRoofOrientationPick();
+});
 $('pickRoofOrientation').addEventListener('click', startRoofOrientationPick);
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && roofOrientationPicker) { event.preventDefault(); finishRoofOrientationPick(); return; }
@@ -1286,6 +1300,10 @@ form.addEventListener('input', (event) => {
 });
 form.addEventListener('change', (event) => {
   event.target.closest('.simChoiceGroup')?.classList.remove('isMissing');
+  if (event.target.name === 'externalSurfaceType') updateRoofSupport();
+  if (event.target.closest('#siteConfiguration') && !$('roofConfigError').hidden) {
+    validateConfiguration(false);
+  }
   if (event.target.name === 'usageMode') $('usageError').hidden = true;
   updateBenchmarkContext();
   $('formError').hidden = true;
