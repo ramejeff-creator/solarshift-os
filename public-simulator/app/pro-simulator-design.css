@@ -198,9 +198,19 @@ fieldset.simQuestion > div { clear: both; }
 .simPickingOrientation .leaflet-draw { display: none; }
 .simPickingOrientation .leaflet-interactive { pointer-events: none; cursor: crosshair !important; fill-opacity: .08; }
 .simUsableCard { display: block; margin: 0; padding: 10px 13px; }
-#usableAreaGroup:not([hidden]) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; margin: 0; }
-.simRoofAreaRow .simUsableCard { flex: 0 1 290px; min-width: min(100%, 240px); }
-.simRoofAreaValues { flex: 0 1 250px; display: grid; align-content: center; gap: 10px; min-width: min(100%, 190px); margin: 0; padding: 10px 13px; }
+.simStep[data-step="3"] { container-type: inline-size; }
+#usableAreaGroup:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, min(calc((100cqi - 8px) / 2), max(50%, 100% - 145px))) minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+.simRoofAreaValues { display: grid; align-content: center; gap: 10px; min-width: 0; margin: 0; padding: 10px 13px; }
+@container (max-width: 480px) {
+  #usableAreaGroup:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+}
 .simRoofAreaValues dt { font-size: 13px; }
 .simRoofAreaValues dd { margin: 2px 0 0; color: var(--sim-pine); font-size: 20px; font-weight: 700; }
 #mapOrientationGroup { grid-column: 1 / -1; }
