@@ -198,7 +198,12 @@ fieldset.simQuestion > div { clear: both; }
 .simPickingOrientation .leaflet-draw { display: none; }
 .simPickingOrientation .leaflet-interactive { pointer-events: none; cursor: crosshair !important; fill-opacity: .08; }
 .simUsableCard { display: block; margin: 0; padding: 10px 13px; }
-#usableAreaGroup { min-width: 0; margin: 0; }
+#usableAreaGroup:not([hidden]) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; margin: 0; }
+.simRoofAreaRow .simUsableCard { flex: 0 1 290px; min-width: min(100%, 240px); }
+.simRoofAreaValues { flex: 0 1 250px; display: grid; align-content: center; gap: 10px; min-width: min(100%, 190px); margin: 0; padding: 10px 13px; }
+.simRoofAreaValues dt { font-size: 13px; }
+.simRoofAreaValues dd { margin: 2px 0 0; color: var(--sim-pine); font-size: 20px; font-weight: 700; }
+#mapOrientationGroup { grid-column: 1 / -1; }
 .simUsableCard .simField { grid-template-columns: minmax(0,1fr) auto; gap: 11px; }
 .simUsableCard output { align-self: center; padding-right: 10px; color: var(--sim-pine); font-size: 16px; }
 .simUsableCard .simField input[type=range] { min-height: 20px; margin: 2px 0; }

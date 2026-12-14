@@ -169,6 +169,8 @@ function updateProjectSummary() {
   document.querySelectorAll('#summaryBuilding, [data-summary-building]').forEach((node) => { node.textContent = siteLabel; });
   document.querySelectorAll('#summaryRoof, [data-summary-roof]').forEach((node) => { node.textContent = roofLabel; });
   document.querySelectorAll('#summaryArea, [data-summary-area]').forEach((node) => { node.textContent = area >= 20 ? `${numberFormat(displayedArea)} m²` : 'À mesurer'; });
+  $('qualificationUsableArea').textContent = area >= 20 ? `${numberFormat(displayedArea)} m²` : 'À mesurer';
+  $('qualificationTotalArea').textContent = area >= 20 ? `${numberFormat(area)} m²` : 'À mesurer';
   document.querySelectorAll('[data-summary-building-art]').forEach((node) => { node.hidden = !building || siteKind === 'land'; node.className = `simBuildingArt building-${building || 'offices'}`; });
   document.querySelectorAll('[data-summary-roof-art]').forEach((node) => { node.hidden = !roof || roof === 'canopy'; node.className = `simSolarArt solar-${roof || 'flat'}`; });
   const siteKindLabel = siteKind === 'land' ? 'Type de surface' : 'Type de bâtiment';
